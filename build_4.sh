@@ -3,7 +3,7 @@
 brew update
 brew install scons yasm
 
-gd_ver='4.7'
+gd_ver='4.8'
 
 root_dir=$(pwd)
 
@@ -27,7 +27,7 @@ build_extension() {
     cd $repo_dir
 
     rm -rf godot-cpp
-    git clone --depth 1 -b 10.0.0-stable https://github.com/godotengine/godot-cpp
+    git clone --depth 1 https://github.com/godotengine/godot-cpp
 
     git grep -l SharedLibrary | while read f; do
         perl -pi -e 's/SharedLibrary/StaticLibrary/g' $f
