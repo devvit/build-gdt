@@ -3,7 +3,7 @@
 brew update
 brew install scons yasm
 
-gd_ver='4.7'
+gd_ver='4.8'
 
 root_dir=$(pwd)
 
