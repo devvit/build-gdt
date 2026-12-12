@@ -27,9 +27,9 @@ build_extension() {
     cd $repo_dir
 
     rm -rf godot-cpp thirdparty/godot-cpp
-    git clone --depth 1 https://github.com/godotengine/godot-cpp
     mkdir -p thirdparty
-    ln -sf $repo_dir/godot-cpp thirdparty/godot-cpp
+    git clone --depth 1 https://github.com/godotengine/godot-cpp
+    ln -sf $(pwd)/godot-cpp thirdparty/godot-cpp
 
     git grep -l SharedLibrary | while read f; do
         perl -pi -e 's/SharedLibrary/StaticLibrary/g' $f
