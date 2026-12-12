@@ -12,6 +12,9 @@ jobs:
     name: macOS Build
     runs-on: "macos-latest"
     steps:
+      - name: Fix HOME
+        run: |
+          echo "HOME=$(dscl . -read /Users/$(whoami) NFSHomeDirectory | awk '{print $2}')" >> "$GITHUB_ENV"
       - name: "checkout repo"
         uses: actions/checkout@v7
       - name: "Setup emsdk"
