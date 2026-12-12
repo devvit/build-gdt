@@ -1,5 +1,11 @@
 #
 
+if [ -z "${HOME:-}" ]; then
+    export HOME="$(dscl . -read /Users/$(whoami) NFSHomeDirectory | awk '{print $2}')"
+fi
+
+echo "HOME=$HOME"
+
 brew update
 brew install scons yasm
 
