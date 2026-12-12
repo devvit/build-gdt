@@ -29,7 +29,7 @@ build_extension() {
     rm -rf godot-cpp thirdparty/godot-cpp
     git clone --depth 1 https://github.com/godotengine/godot-cpp
     mkdir -p thirdparty
-    ln -sf godot-cpp thirdparty/godot-cpp
+    ln -sf $repo_dir/godot-cpp thirdparty/godot-cpp
 
     git grep -l SharedLibrary | while read f; do
         perl -pi -e 's/SharedLibrary/StaticLibrary/g' $f
@@ -72,7 +72,7 @@ build_extension() {
 }
 
 build_extension 'https://github.com/2shady4u/godot-sqlite'
-# build_extension 'https://github.com/Daylily-Zeleen/Godot-DragonBones'
+build_extension 'https://github.com/Daylily-Zeleen/Godot-DragonBones'
 # build_extension 'https://github.com/nikoladevelops/godot-blast-bullets-2d'
 
 cd $gd_dir
