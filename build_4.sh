@@ -71,7 +71,7 @@ build_extension() {
 
 build_extension 'https://github.com/2shady4u/godot-sqlite'
 build_extension 'https://github.com/Daylily-Zeleen/Godot-DragonBones'
-build_extension 'https://github.com/nikoladevelops/godot-blast-bullets-2d'
+# build_extension 'https://github.com/nikoladevelops/godot-blast-bullets-2d'
 
 cd $gd_dir
 
