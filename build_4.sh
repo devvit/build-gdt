@@ -58,8 +58,6 @@ build_extension() {
     find . -type f | while read f; do
         perl -pi -e "s/MY_MODULE/\U${modname}/g" $f
         perl -pi -e "s/my_module/${modname}/g" $f
-        perl -pi -e "s/sandbox/${modname}/g" $f
-        perl -pi -e "s/libgodot_riscv/lib${modname}/g" $f
         perl -pi -e "s/my_addon_library_init/${entryfunc}/g" $f
     done
     perl -i -ne 'print unless /gdextension_interface/' register_types.cpp
@@ -77,17 +75,10 @@ build_extension 'https://github.com/nikoladevelops/godot-blast-bullets-2d'
 
 cd $gd_dir
 
-# git clone --depth 1 --recursive https://github.com/HKunogi/godot_luaAPI modules/luaAPI
-# git clone --depth 1 --recursive https://github.com/mauville-technologies/godot_dragonbones modules/godot_dragonbones
-# git apply --directory modules/godot_dragonbones ../4.x_1.patch
-# git clone --depth 1 --recursive https://github.com/quinnvoker/qurobullet modules/qurobullet
-# git apply --directory modules/qurobullet ../4.x_2.patch
 git clone --depth 1 --recursive https://github.com/Zylann/godot_voxel modules/voxel
 git clone --depth 1 --recursive https://github.com/limbonaut/limboai modules/limboai
 git clone --depth 1 --recursive https://github.com/gd-avif/gd-avif modules/avif
 perl -pi -e 's/#include "core\/extension\/ext_wrappers\.gen\.inc"/#include "core\/extension\/ext_wrappers.gen.h"/' modules/avif/resource_saver_avif.h
-git clone --depth 1 --recursive https://github.com/libriscv/godot-sandbox modules/sandbox
-perl -i -ne 'print unless /gdextension_interface/' modules/sandbox/register_types.cpp
 # git clone --depth 1 --recursive https://github.com/godotjs/GodotJS modules/GodotJS
 # qjs="use_quickjs_ng=yes"
 build_args="$qjs"
