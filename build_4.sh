@@ -17,7 +17,6 @@ export SCRIPT_AES256_ENCRYPTION_KEY=$(cat godot.gdkey)
 echo "version=$(git rev-parse --short HEAD)" >>$GITHUB_ENV
 
 # sh misc/scripts/install_vulkan_sdk_macos.sh
-
 curl -fSL -JO https://github.com/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-all.tar
 bsdtar -xf MoltenVK-all.tar
 
@@ -61,6 +60,8 @@ build_extension() {
     find . -type f | while read f; do
         perl -pi -e "s/MY_MODULE/\U${modname}/g" $f
         perl -pi -e "s/my_module/${modname}/g" $f
+        perl -pi -e "s/sandbox/${modname}/g" $f
+        perl -pi -e "s/libgodot_riscv/lib${modname}/g" $f
         perl -pi -e "s/my_addon_library_init/${entryfunc}/g" $f
     done
     perl -i -ne 'print unless /gdextension_interface/' register_types.cpp
@@ -82,6 +83,8 @@ git clone --depth 1 --recursive https://github.com/Zylann/godot_voxel modules/vo
 git clone --depth 1 --recursive https://github.com/limbonaut/limboai modules/limboai
 git clone --depth 1 --recursive https://github.com/gd-avif/gd-avif modules/avif
 perl -pi -e 's/#include "core\/extension\/ext_wrappers\.gen\.inc"/#include "core\/extension\/ext_wrappers.gen.h"/' modules/avif/resource_saver_avif.h
+git clone --depth 1 --recursive https://github.com/libriscv/godot-sandbox modules/sandbox
+perl -i -ne 'print unless /gdextension_interface/' modules/sandbox/register_types.cpp
 # git clone --depth 1 --recursive https://github.com/godotjs/GodotJS modules/GodotJS
 # qjs="use_quickjs_ng=yes"
 build_args="$qjs"
