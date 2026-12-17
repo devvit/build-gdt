@@ -18,6 +18,10 @@ echo "version=$(git rev-parse --short HEAD)" >>$GITHUB_ENV
 
 sh misc/scripts/install_vulkan_sdk_macos.sh
 
+ls $HOME/VulkanSDK/**/*
+
+exit
+
 build_extension() {
     cd $root_dir
 
