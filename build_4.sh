@@ -1,9 +1,5 @@
 #
 
-if [ -z "${HOME:-}" ]; then
-    export HOME="$(dscl . -read /Users/$(whoami) NFSHomeDirectory | awk '{print $2}')"
-fi
-
 brew update
 brew install scons yasm
 
@@ -88,7 +84,7 @@ perl -pi -e 's/#include "core\/extension\/ext_wrappers\.gen\.inc"/#include "core
 build_args="$qjs"
 
 echo 'BUILD MACOS'
-scons platform=macos arch=x86_64 target=editor $build_args
+scons platform=macos arch=x86_64 target=editor vulkan_sdk_path=$(ls -d $HOME/VulkanSDK/1.* | tail) $build_args
 # scons platform=macos arch=arm64 target=editor $build_args
 # lipo -create bin/godot.macos.editor.x86_64 bin/godot.macos.editor.arm64 -output bin/godot.macos.editor.universal
 cp -r misc/dist/macos_tools.app ./Godot.app
