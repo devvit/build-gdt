@@ -23,12 +23,12 @@ def get_sufix():
 # Libraries
 if env["platform"] == "macos" or env["platform"] == "ios":
     base_path = "#modules/my_module/bin/addons/my_library/bin/libmy_library{}.framework".format(get_sufix())
-    # base_file = "libgodot_riscv{}".format(get_sufix())
+    base_file = "libgodot{}".format(get_sufix())
 else:
     base_path = "#modules/my_module/bin/addons/my_library/bin"
-    # base_file = "libgodot_riscv{}".format(get_sufix())
+    base_file = "libgodot{}".format(get_sufix())
 
-# env.Append(LIBS=[base_file])
+env.Append(LIBS=[base_file])
 env.Append(LIBPATH=[base_path])
 
 # Godot-cpp
