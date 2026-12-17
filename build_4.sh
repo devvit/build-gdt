@@ -16,11 +16,10 @@ export SCRIPT_AES256_ENCRYPTION_KEY=$(cat godot.gdkey)
 
 echo "version=$(git rev-parse --short HEAD)" >>$GITHUB_ENV
 
-sh misc/scripts/install_vulkan_sdk_macos.sh
+# sh misc/scripts/install_vulkan_sdk_macos.sh
 
-ls $HOME/VulkanSDK/**/*
-
-exit
+curl -fSL -JO https://github.com/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-all.tar
+bsdtar -xf MoltenVK-all.tar
 
 build_extension() {
     cd $root_dir
@@ -88,7 +87,7 @@ perl -pi -e 's/#include "core\/extension\/ext_wrappers\.gen\.inc"/#include "core
 build_args="$qjs"
 
 echo 'BUILD MACOS'
-scons platform=macos arch=x86_64 target=editor vulkan_sdk_path=$(ls -d $HOME/VulkanSDK/1.* | tail) $build_args
+scons platform=macos arch=x86_64 target=editor vulkan_sdk_path=$gd_dir/MoltenVK/MoltenVK/static/MoltenVK.xcframework $build_args
 # scons platform=macos arch=arm64 target=editor $build_args
 # lipo -create bin/godot.macos.editor.x86_64 bin/godot.macos.editor.arm64 -output bin/godot.macos.editor.universal
 cp -r misc/dist/macos_tools.app ./Godot.app
