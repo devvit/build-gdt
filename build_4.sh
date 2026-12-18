@@ -28,10 +28,10 @@ build_extension() {
 
     cd $repo_dir
 
-    rm -rf godot-cpp thirdparty/godot-cpp
-    mkdir -p thirdparty
+    godotcpp_dir=$(find -L . -name godot-cpp -type d -not -path '*/.*' | head -n1)
+    rm -rf $godotcpp_dir
     git clone --depth 1 https://github.com/godotengine/godot-cpp
-    ln -sf $(pwd)/godot-cpp thirdparty/godot-cpp
+    ln -sf $(pwd)/godot-cpp $godotcpp_dir
 
     git grep -l SharedLibrary | while read f; do
         perl -pi -e 's/SharedLibrary/StaticLibrary/g' $f
@@ -69,13 +69,32 @@ build_extension() {
 
     mkdir -p bin/addons/my_library/bin/libmy_library.macos.template_release.x86_64.framework
 
-    cp $root_dir/$repo_dir/$libpath bin/addons/my_library/bin/libmy_library.macos.template_release.x86_64.framework/lib${modname}.macos.template_release.x86_64.a
+    # 查找所有 lib*editor* 文件（排除 libgodot-cpp）
+    mapfile -t lib_files < <(find "$root_dir/$repo_dir" -name 'lib*editor*' -type f | grep -v libgodot-cpp)
+
+    # 用 md5sum 去重，得到不重复的库文件列表
+    declare -A seen_md5
+    unique_libs=()
+    for f in "${lib_files[@]}"; do
+        md5=$(md5sum "$f" | awk '{print $1}')
+        if [[ -z "${seen_md5[$md5]:-}" ]]; then
+            seen_md5[$md5]="$f"
+            unique_libs+=("$f")
+        fi
+    done
+
+    # 静态链接所有不重复的库
+    xcrun libtool -static -o \
+        "bin/addons/my_library/bin/libmy_library.macos.template_release.x86_64.framework/lib${modname}.macos.template_release.x86_64.a" \
+        "${unique_libs[@]}"
+
     cp $root_dir/$repo_dir/godot-cpp/bin/libgodot-cpp*.a ext/godot-cpp/bin/libgodot-cpp.macos.template_release.x86_64.a
 }
 
-build_extension 'https://github.com/2shady4u/godot-sqlite'
-build_extension 'https://github.com/Daylily-Zeleen/Godot-DragonBones'
-build_extension 'https://github.com/nikoladevelops/godot-blast-bullets-2d'
+build_extension 'https://github.com/Trey2k/godot_luaAPI'
+# build_extension 'https://github.com/2shady4u/godot-sqlite'
+# build_extension 'https://github.com/Daylily-Zeleen/Godot-DragonBones'
+# build_extension 'https://github.com/nikoladevelops/godot-blast-bullets-2d'
 
 cd $gd_dir
 
