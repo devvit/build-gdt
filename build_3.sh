@@ -16,6 +16,7 @@ curl -fsSL -JO https://github.com/mauville-technologies/godot_dragonbones/archiv
 bsdtar -xf godot_dragonbones*.zip
 rm -rf godot_dragonbones*.zip
 mv godot_dragonbones* modules/godot_dragonbones
+git apply --directory modules/godot_dragonbones ../3.x_1.patch
 # git clone --depth 1 -b 3.4 --recursive https://github.com/godotjs/javascript modules/ECMAScript
 # git apply --directory modules/ECMAScript ../3.x_2.patch
 git clone --depth 1 -b godot-3.x --recursive https://github.com/quinnvoker/qurobullet modules/qurobullet
@@ -23,7 +24,6 @@ git clone --depth 1 -b 3.2 --recursive https://github.com/godot-extended-librari
 git clone --depth 1 -b v1.2 --recursive https://github.com/WeaselGames/godot_luaAPI modules/lua
 perl -pi -e 's/-fno-rtti//g' platform/android/detect.py
 perl -pi -e 's/-fno-rtti//g' platform/javascript/detect.py
-git apply --directory modules/godot_dragonbones ../3.x_1.patch
 
 echo 'BUILD MACOS'
 scons platform=osx arch=x86_64 target=release_debug tools=yes

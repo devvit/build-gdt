@@ -30,7 +30,7 @@ build_extension() {
 
     godotcpp_dir=$(find -L . -name godot-cpp -type d -not -path '*/.*' | head -n1)
     rm -rf $godotcpp_dir
-    git clone --depth 1 https://github.com/godotengine/godot-cpp
+    git clone --depth 1 -b 10.0.1-stable https://github.com/godotengine/godot-cpp
     ln -sf $(pwd)/godot-cpp $godotcpp_dir
 
     git grep -l SharedLibrary | while read f; do
@@ -69,24 +69,22 @@ build_extension() {
 
     mkdir -p bin/addons/my_library/bin/libmy_library.macos.template_release.x86_64.framework
 
-    # 查找所有 lib*editor* 文件（排除 libgodot-cpp）
-    mapfile -t lib_files < <(find "$root_dir/$repo_dir" -name 'lib*editor*' -type f | grep -v libgodot-cpp)
-
-    # 用 md5sum 去重，得到不重复的库文件列表
-    declare -A seen_md5
-    unique_libs=()
-    for f in "${lib_files[@]}"; do
+    # 查找所有 lib*editor* 文件（排除 libgodot-cpp），用 md5sum 去重
+    unique_libs=""
+    seen_md5=""
+    for f in $(find "$root_dir/$repo_dir" -name 'lib*editor*' -type f | grep -v libgodot-cpp); do
         md5=$(md5sum "$f" | awk '{print $1}')
-        if [[ -z "${seen_md5[$md5]:-}" ]]; then
-            seen_md5[$md5]="$f"
-            unique_libs+=("$f")
-        fi
+        case "$seen_md5" in
+        *"$md5"*) continue ;;
+        esac
+        seen_md5="$seen_md5 $md5"
+        unique_libs="$unique_libs $f"
     done
 
     # 静态链接所有不重复的库
     xcrun libtool -static -o \
         "bin/addons/my_library/bin/libmy_library.macos.template_release.x86_64.framework/lib${modname}.macos.template_release.x86_64.a" \
-        "${unique_libs[@]}"
+        $unique_libs
 
     cp $root_dir/$repo_dir/godot-cpp/bin/libgodot-cpp*.a ext/godot-cpp/bin/libgodot-cpp.macos.template_release.x86_64.a
 }
