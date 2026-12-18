@@ -70,16 +70,8 @@ build_extension() {
     mkdir -p bin/addons/my_library/bin/libmy_library.macos.template_release.x86_64.framework
 
     # 查找所有 lib*editor* 文件（排除 libgodot-cpp），用 md5sum 去重
-    unique_libs=""
-    seen_md5=""
-    for f in $(find "$root_dir/$repo_dir" -name 'lib*editor*' -type f | grep -v libgodot-cpp); do
-        md5=$(md5sum "$f" | awk '{print $1}')
-        case "$seen_md5" in
-        *"$md5"*) continue ;;
-        esac
-        seen_md5="$seen_md5 $md5"
-        unique_libs="$unique_libs $f"
-    done
+    all_libs=$(find "$root_dir/$repo_dir" -name 'lib*editor*' -type f | grep -v libgodot-cpp)
+    unique_libs=$(md5sum $all_libs | sort -u -k1,1 | cut -d' ' -f3)
 
     # 静态链接所有不重复的库
     xcrun libtool -static -o \
@@ -90,9 +82,9 @@ build_extension() {
 }
 
 build_extension 'https://github.com/Trey2k/godot_luaAPI'
-# build_extension 'https://github.com/2shady4u/godot-sqlite'
-# build_extension 'https://github.com/Daylily-Zeleen/Godot-DragonBones'
-# build_extension 'https://github.com/nikoladevelops/godot-blast-bullets-2d'
+build_extension 'https://github.com/2shady4u/godot-sqlite'
+build_extension 'https://github.com/Daylily-Zeleen/Godot-DragonBones'
+build_extension 'https://github.com/nikoladevelops/godot-blast-bullets-2d'
 
 cd $gd_dir
 
