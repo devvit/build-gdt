@@ -14,13 +14,13 @@ git clone --depth 1 https://github.com/tpoechtrager/osxcross
 cd osxcross
 sudo tools/get_dependencies.sh
 
-export OSXCROSS_ROOT=$build_dir/osxcross
-export PATH=$PATH:$OSXCROSS_ROOT/target/bin
-
 curl -fsSL -o "./tarballs/MacOSX${OSX_SDK_VERSION}.sdk.tar.xz" \
     "https://github.com/joseluisq/macosx-sdks/releases/download/${OSX_SDK_VERSION}/MacOSX${OSX_SDK_VERSION}.sdk.tar.xz"
 echo 'BUILD step 0'
 UNATTENDED=1 OSX_VERSION_MIN=${OSX_VERSION_MIN} ./build.sh
+
+export OSXCROSS_ROOT=$build_dir/osxcross
+export PATH=$PATH:$OSXCROSS_ROOT/target/bin
 
 echo 'BUILD step 1'
 # DISABLE_PARALLEL_ARCH_BUILD=1 JOBS=1 ENABLE_COMPILER_RT_INSTALL=1 ./build_compiler_rt.sh
@@ -28,13 +28,13 @@ echo 'BUILD step 1'
 darwin_ver=darwin25.1
 
 rtdir="$(arm64-apple-${darwin_ver}-clang -print-runtime-dir)"
-mkdir -p "$rtdir"
+sudo mkdir -p "$rtdir"
 curl -fsSL "https://raw.githubusercontent.com/llvm/llvm-project/refs/heads/main/compiler-rt/lib/builtins/os_version_check.c" -o /tmp/os_version_check.c
 arm64-apple-${darwin_ver}-clang -O2 -c /tmp/os_version_check.c -o /tmp/osvc.arm64.o
 x86_64-apple-${darwin_ver}-clang -O2 -c /tmp/os_version_check.c -o /tmp/osvc.x86_64.o
 arm64-apple-${darwin_ver}-ar rcs /tmp/osvc.arm64.a /tmp/osvc.arm64.o
 x86_64-apple-${darwin_ver}-ar rcs /tmp/osvc.x86_64.a /tmp/osvc.x86_64.o
-lipo -create /tmp/osvc.arm64.a /tmp/osvc.x86_64.a -output "$rtdir/libclang_rt.osx.a"
+sudo lipo -create /tmp/osvc.arm64.a /tmp/osvc.x86_64.a -output "$rtdir/libclang_rt.osx.a"
 
 echo 'BUILD step 2'
 
