@@ -24,7 +24,7 @@ jobs:
         # docker cp tmp-osxcross:/usr/local/osxcross/. ./osxcross/
         # docker rm tmp-osxcross
         # docker image rm ghcr.io/joseluisq/docker-osxcross:1.0.0-beta.2
-        bash build.sh
+        sudo bash build.sh
     - name: "Upload artifact"
       uses: actions/upload-artifact@v7
       with:
