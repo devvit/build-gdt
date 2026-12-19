@@ -17,58 +17,59 @@ curl -fsSL -o "./tarballs/MacOSX${OSX_SDK_VERSION}.sdk.tar.xz" \
     "https://github.com/joseluisq/macosx-sdks/releases/download/${OSX_SDK_VERSION}/MacOSX${OSX_SDK_VERSION}.sdk.tar.xz"
 echo 'BUILD step 0'
 UNATTENDED="1" OSX_VERSION_MIN=${OSX_VERSION_MIN} ./build.sh
+
 echo 'BUILD step 1'
-./build_compiler_rt.sh
-
-# start
-
-echo 'BUILD Darwin compiler-rt os_version_check'
-
-CC=x86_64-apple-darwin25.1-clang
-AR=x86_64-apple-darwin25.1-ar
-
-# 获取当前交叉编译器使用的 runtime 目录
-RTDIR=$($CC -print-runtime-dir)
-
-echo "CC=$CC"
-echo "Runtime dir=$RTDIR"
-
-mkdir -p "$RTDIR"
-
-# 获取当前 Clang 版本，保证源码版本匹配
-CLANG_VERSION=$($CC --version |
-    sed -n '1s/.*version \([0-9][0-9.]*\).*/\1/p')
-
-echo "Clang version=$CLANG_VERSION"
-
-LLVM_TAG="llvmorg-${CLANG_VERSION}"
-
-curl -fsSL \
-    "https://raw.githubusercontent.com/llvm/llvm-project/${LLVM_TAG}/compiler-rt/lib/builtins/os_version_check.c" \
-    -o /tmp/os_version_check.c
-
-# 编译 x86_64 版本
-$CC \
-    -O2 \
-    -mmacosx-version-min=${OSX_VERSION_MIN} \
-    -c /tmp/os_version_check.c \
-    -o /tmp/os_version_check.o
-
-# 加入 compiler-rt 静态库
-# 注意：如果原库已经存在，这里是追加成员，不是覆盖整个库
-$AR rcs "$RTDIR/libclang_rt.osx.a" /tmp/os_version_check.o
-
-echo 'CHECK compiler-rt symbol'
-
-nm -g "$RTDIR/libclang_rt.osx.a" |
-    grep '__isPlatformVersionAtLeast'
-
-rm -f /tmp/os_version_check.c /tmp/os_version_check.o
-
-# end
+DISABLE_PARALLEL_ARCH_BUILD=1 ./build_compiler_rt.sh
 
 export OSXCROSS_ROOT=$build_dir/osxcross
 export PATH=$PATH:$OSXCROSS_ROOT/target/bin
+
+# start
+
+# echo 'BUILD Darwin compiler-rt os_version_check'
+
+# CC=x86_64-apple-darwin25.1-clang
+# AR=x86_64-apple-darwin25.1-ar
+
+# # 获取当前交叉编译器使用的 runtime 目录
+# RTDIR=$($CC -print-runtime-dir)
+
+# echo "CC=$CC"
+# echo "Runtime dir=$RTDIR"
+
+# mkdir -p "$RTDIR"
+
+# # 获取当前 Clang 版本，保证源码版本匹配
+# CLANG_VERSION=$($CC --version |
+#     sed -n '1s/.*version \([0-9][0-9.]*\).*/\1/p')
+
+# echo "Clang version=$CLANG_VERSION"
+
+# LLVM_TAG="llvmorg-${CLANG_VERSION}"
+
+# curl -fsSL \
+#     "https://raw.githubusercontent.com/llvm/llvm-project/${LLVM_TAG}/compiler-rt/lib/builtins/os_version_check.c" \
+#     -o /tmp/os_version_check.c
+
+# # 编译 x86_64 版本
+# $CC \
+#     -O2 \
+#     -mmacosx-version-min=${OSX_VERSION_MIN} \
+#     -c /tmp/os_version_check.c \
+#     -o /tmp/os_version_check.o
+
+# # 加入 compiler-rt 静态库
+# # 注意：如果原库已经存在，这里是追加成员，不是覆盖整个库
+# $AR rcs "$RTDIR/libclang_rt.osx.a" /tmp/os_version_check.o
+
+# echo 'CHECK compiler-rt symbol'
+
+# nm -g "$RTDIR/libclang_rt.osx.a" |
+#     grep '__isPlatformVersionAtLeast'
+
+# rm -f /tmp/os_version_check.c /tmp/os_version_check.o
+
+# end
 
 cd $build_dir
 
