@@ -21,8 +21,7 @@ echo 'BUILD step 1'
 ./build_compiler_rt.sh
 
 export OSXCROSS_ROOT=$build_dir/osxcross
-
-ls -la $OSXCROSS_ROOT/target/bin/
+export PATH=$PATH:$OSXCROSS_ROOT/target/bin
 
 cd $build_dir
 
