@@ -43,7 +43,7 @@ bsdtar -xf MoltenVK-all.tar
 build_args="$qjs"
 
 echo 'BUILD MACOS'
-scons platform=macos arch=x86_64 target=editor vulkan_sdk_path=$gd_dir/MoltenVK/MoltenVK/static/MoltenVK.xcframework $build_args
+scons platform=macos arch=x86_64 target=editor vulkan_sdk_path=$gd_dir/MoltenVK/MoltenVK/static/MoltenVK.xcframework osxcross_sdk=darwin25.1 $build_args
 
 cp -r misc/dist/macos_tools.app ./Godot.app
 mkdir -p Godot.app/Contents/MacOS
