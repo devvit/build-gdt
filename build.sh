@@ -20,7 +20,7 @@ echo 'BUILD step 0'
 UNATTENDED=1 OSX_VERSION_MIN=${OSX_VERSION_MIN} ./build.sh
 
 echo 'BUILD step 1'
-DISABLE_PARALLEL_ARCH_BUILD=1 ./build_compiler_rt.sh
+DISABLE_PARALLEL_ARCH_BUILD=1 JOBS=1 ./build_compiler_rt.sh
 
 echo 'BUILD step 2'
 
