@@ -22,6 +22,8 @@ echo 'BUILD step 1'
 
 export OSXCROSS_ROOT=$build_dir/osxcross
 
+ls -la $OSXCROSS_ROOT/target/bin/
+
 cd $build_dir
 
 gd_ver='4.8'
