@@ -16,7 +16,7 @@ sudo tools/get_dependencies.sh
 curl -fsSL -o "./tarballs/MacOSX${OSX_SDK_VERSION}.sdk.tar.xz" \
     "https://github.com/joseluisq/macosx-sdks/releases/download/${OSX_SDK_VERSION}/MacOSX${OSX_SDK_VERSION}.sdk.tar.xz"
 echo 'BUILD step 0'
-UNATTENDED="1" OSX_VERSION_MIN=${OSX_VERSION_MIN} ./build.sh
+UNATTENDED=1 OSX_VERSION_MIN=${OSX_VERSION_MIN} ./build.sh
 
 echo 'BUILD step 1'
 DISABLE_PARALLEL_ARCH_BUILD=1 ./build_compiler_rt.sh
